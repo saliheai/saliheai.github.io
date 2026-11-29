@@ -39,6 +39,11 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
 .cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;text-align:center}
 .cta .big{font-family:Anton;font-size:52px;line-height:1.25;text-transform:uppercase}
 .save{width:110px;height:110px;border:4px solid #111;border-radius:22px;background:#f5c842;display:grid;place-items:center;box-shadow:6px 6px 0 #111}
+.term{background:#14161c;border-radius:12px;padding:16px;height:270px;font-family:'JetBrains Mono';font-size:16px;line-height:1.7;color:#e8e8e8;border:3px solid #111}
+.term .cmd{color:#f5c842;font-weight:700}
+.term .ok{color:#6fdc8c;opacity:0}
+.tag{display:inline-block;margin-top:18px;font-family:Anton;font-size:34px;background:#f5c842;border:3px solid #111;border-radius:10px;padding:2px 14px;box-shadow:5px 5px 0 #111;opacity:0}
+.follow{font-family:Poppins;font-weight:800;font-size:24px;background:#1d43e0;color:#fff;border:3px solid #111;border-radius:14px;padding:10px 34px;box-shadow:6px 6px 0 #111}
 </style></head>
 <body><div id="stage">
   <div class="top">
@@ -49,13 +54,19 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
 
   <div class="win" id="win">
     <div class="bar"><span class="dot" style="background:#f5c842"></span><span class="dot" style="background:#1d43e0"></span><span class="dot" style="background:#111"></span>
-      <span id="wname" style="margin-left:8px">prompt.txt</span><span class="r" id="wstep"></span></div>
+      <span id="wname" style="margin-left:8px">sohbet</span><span class="r" id="wstep"></span></div>
     <div class="body">
       <div class="scene" id="s0">
-        <div class="label">senin promptun</div>
+        <div class="label">senin mesajın</div>
         <div class="prompt bad" id="p0"></div>
         <div class="ai" id="a0">✨ Harika bir gün! Kahvenizi alın ve keyfini çıkarın! ✨ #kahve #mutluluk</div>
         <div class="stamp" id="st0">SIKICI</div>
+      </div>
+      <div class="scene" id="sP">
+        <div class="label">yapay zekaya yazdığın mesaj</div>
+        <div class="prompt bad">bana kahve dükkanım için caption yaz</div>
+        <div style="text-align:center"><div class="tag" id="tagP">= PROMPT</div></div>
+        <div class="chips" id="cP" style="justify-content:center;margin-top:22px"><span class="chip y">1 · rol</span><span class="chip b">2 · ne + kime</span><span class="chip p">3 · örnek</span></div>
       </div>
       <div class="scene" id="s1">
         <div class="label">kural 1 · rol ver</div>
@@ -63,9 +74,9 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
         <div class="chips" id="c1"><span class="chip y">uzman</span><span class="chip b">bakış açısı</span><span class="chip p">ton</span></div>
       </div>
       <div class="scene" id="s2">
-        <div class="label">kural 2 · hedef + kitle</div>
+        <div class="label">kural 2 · ne istiyorsun, kimin için?</div>
         <div class="prompt" id="p2"></div>
-        <div class="chips" id="c2"><span class="chip y">ne için?</span><span class="chip b">kime?</span><span class="chip p">nasıl?</span></div>
+        <div class="chips" id="c2"><span class="chip y">ne?</span><span class="chip b">kime?</span><span class="chip p">nasıl?</span></div>
       </div>
       <div class="scene" id="s3">
         <div class="label">kural 3 · örnek göster</div>
@@ -76,12 +87,17 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
         <div class="ai good" id="a4">Pazartesi yorgunluğu mu? ☕ Bugün ilk yudum bizden. Kapıda "Ronî" de, sürprizi gör. Sen sabah kahveni nasıl içersin?</div>
         <div class="chips"><span class="chip y">rol ✓</span><span class="chip b">hedef ✓</span><span class="chip p">örnek ✓</span></div>
       </div>
+      <div class="scene" id="sC">
+        <div class="term"><div><span class="cmd">&gt;</span> <span id="pC"></span></div>
+          <div class="ok" id="o0">✓ senaryo yazıldı</div><div class="ok" id="o1">✓ animasyon hazırlandı</div>
+          <div class="ok" id="o2">✓ Ronî eklendi</div><div class="ok" id="o3">✓ ronî-reels.mp4 hazır 🎬</div></div>
+      </div>
     </div>
   </div>
 
   <div class="cta" id="cta">
-    <div class="save"><svg width="54" height="64" viewBox="0 0 24 28"><path d="M3 2h18v24l-9-6-9 6z" fill="#111"/></svg></div>
-    <div class="big">Kaydet<br>sonra <span style="background:#f5c842;padding:0 8px">dene</span></div>
+    <div class="big">Nasıl mı?<br><span style="background:#f5c842;padding:0 8px">sonraki</span> videoda</div>
+    <div class="follow">+ Takip et</div>
     <div style="font-family:'JetBrains Mono';font-weight:700;font-size:20px">@itsroni.ai</div>
   </div>
 
@@ -97,50 +113,59 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
 const back=x=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const type=(el,txt,t0,t,cps=22)=>{const n=Math.floor(clamp((t-t0)*cps,0,txt.length));el.innerHTML=txt.slice(0,n).replace(/\n/g,'<br>')+(n<txt.length||Math.floor(t*2)%2===0?'<span class="cursor"></span>':'')};
-
-const S=[ // [start,end, title html, sub html, step, winStep]
- [0,5.35,'Promptun kötü değil, <span class="hl">eksik</span>','Yapay zekadan hep <span class="y">sıkıcı</span> cevap mı alıyorsun?',0,''],
- [5.35,9.85,'Kural 1:<br><span class="hl">Rol</span> ver','Önce ona <span class="y">kim olduğunu</span> söyle.',1,'adım 1/3'],
- [9.85,14.35,'Kural 2:<br>hedef + <span class="hl">kitle</span>','Ne için ve <span class="y">kime</span> yazdığını söyle.',2,'adım 2/3'],
- [14.35,18.85,'Kural 3:<br><span class="hl">Örnek</span> göster','Beğendiğin tonda <span class="y">bir örnek</span> ver.',3,'adım 3/3'],
- [18.85,22.58,'Fark <span class="hl">ortada</span>','Aynı yapay zeka. Sadece <span class="y">daha iyi prompt.</span>',3,'sonuç'],
- [22.58,26.35,'','Bunu <span class="y">kaydet</span>, ilk promptunda dene!',3,'']
+const y=x=>'<span class="y">'+x+'</span>', h=x=>'<span class="hl">'+x+'</span>';
+// [sahne, başlık, alt yazı, adım, pencere adı, pencere sağ yazı]
+const SC=[
+ ['s0','Cevap '+h('sıradan')+' mı?','Sorun yapay zekada değil, '+y('mesajında.'),0,'sohbet',''],
+ ['sP','Bu mesaja '+h('prompt')+' denir','İyi bir prompt için '+y('3 kural')+' var.',0,'sohbet',''],
+ ['s1','Kural 1:<br>'+h('Rol')+' ver','"Sen bir '+y('Instagram editörüsün')+'" de.',1,'sohbet','adım 1/3'],
+ ['s2','Kural 2:<br>ne + '+h('kime'),'Ne istediğini ve '+y('kimin için')+' olduğunu yaz.',2,'sohbet','adım 2/3'],
+ ['s3','Kural 3:<br>'+h('Örnek')+' göster','Beğendiğin bir '+y('örnek')+' göster.',3,'sohbet','adım 3/3'],
+ ['s4','Fark '+h('ortada'),'Aynı yapay zeka. Cevap '+y('bambaşka.'),3,'sohbet','sonuç'],
+ ['sC','Bu videoyu '+h('Claude Code')+' yaptı','Bu videoyu da '+y('yapay zekayla')+' yaptım!',3,'claude code',''],
+ ['cta','','Nasıl mı? '+y('Sonraki videoda.')+' Takip et!',3,'','']
 ];
+// SÜRELER ve SES: kayıt gelince güncellenecek (saniye)
+const D=[8.4, 7.35, 6.25, 4.5, 5.28, 4.82, 7.57, 7.43];
+const VO=[7.65, 6.6, 5.5, 3.75, 4.53, 4.07, 6.82, 5.68];
+const VS=0.3; // ses sahne başından kaç sn sonra başlıyor
+const ST=D.map((_,i)=>D.slice(0,i).reduce((a,b)=>a+b,0));
+const DUR=D.reduce((a,b)=>a+b,0);
 const P=['bana kahve dükkanım için caption yaz',
- 'Sen 10 yıllık bir Instagram editörüsün.',
- 'Kahve dükkanım için caption yaz. Kitle: 25-35 yaş, sabah işe gidenler. Samimi olsun.',
- 'Şu tonda yaz: "Bugün kahven bizden ☕" Kısa, soruyla bitsin.'];
-const DUR=26.35;
-const VO=[4.55, 3.29, 2.87, 2.51, 2.93, 2.27];
+ 'Sen bir Instagram editörüsün.',
+ 'Kahve dükkanım için caption yaz. Sabah işe giden gençler okuyacak. Samimi olsun.',
+ 'Şu tonda yaz: "Bugün kahven bizden ☕" Kısa olsun, soruyla bitsin.',
+ 'Ronî için prompt Reels\'i yap'];
+const LAST=SC.length-1;
 
 function render(t){
-  let k=S.findIndex(s=>t>=s[0]&&t<s[1]); if(k<0)k=S.length-1;
-  const s=S[k], lt=t-s[0];
-  // title
-  const ti=$('title'); ti.innerHTML=s[2];
+  let k=ST.findIndex((s,i)=>t>=s&&t<s+D[i]); if(k<0)k=LAST;
+  const c=SC[k], s0=ST[k], lt=t-s0;
+  const ti=$('title'); ti.innerHTML=c[1];
   const tin=ease(lt/0.45); ti.style.opacity=tin; ti.style.transform=`translateY(${(1-tin)*30}px)`;
-  // steps
-  ['b1','b2','b3'].forEach((b,i)=>{const on=s[4]>i;const el=$(b);el.className='box'+(on?' on':'');el.textContent=on?i+1:'';
-    const pop= (s[4]===i+1)? back(lt/0.4):1; el.style.transform=`scale(${on?pop:1})`;});
-  $('wstep').textContent=s[5];
-  // window
+  ['b1','b2','b3'].forEach((b,i)=>{const on=c[3]>i;const el=$(b);el.className='box'+(on?' on':'');el.textContent=on?i+1:'';
+    const pop=(c[3]===i+1&&SC[k-1]&&SC[k-1][3]!==c[3])?back(lt/0.4):1; el.style.transform=`scale(${on?pop:1})`;});
+  $('wname').textContent=c[4]; $('wstep').textContent=c[5];
   const win=$('win');
-  if(k===5){const o=1-ease(lt/0.4);win.style.opacity=o;win.style.transform=`scale(${0.9+0.1*o})`;}
-  else{const wi=k===0?back(t/0.6):1;win.style.opacity=clamp(t/0.3);win.style.transform=`translateY(${(1-wi)*60}px)`;}
-  for(let i=0;i<5;i++){const sc=$('s'+i);
-    if(i===k){const a=ease(lt/0.35);sc.style.opacity=a;sc.style.transform=`translateX(${(1-a)*40}px)`;}else sc.style.opacity=0;}
-  if(k===0){type($('p0'),P[0],0.5,t,26);const a=ease((t-2.2)/0.4);$('a0').style.opacity=a;
-    const st=$('st0');const sa=clamp((t-2.9)/0.25);st.style.opacity=sa;st.style.transform=`rotate(-10deg) scale(${1.8-0.8*ease(sa)})`;}
-  if(k>=1&&k<=3){type($('p'+k),P[k],s[0]+0.4,t,24);const c=$('c'+k);
-    if(c){[...c.children].forEach((ch,j)=>{const a=back((t-s[0]-2.6-j*0.2)/0.35);ch.style.opacity=clamp((t-s[0]-2.6-j*0.2)/0.15);ch.style.transform=`scale(${a})`;});}}
-  if(k===4){const a=back((lt-0.3)/0.5);$('a4').style.opacity=clamp((lt-0.3)/0.2);$('a4').style.transform=`scale(${0.85+0.15*a})`;}
-  // CTA
-  const cta=$('cta'); if(k===5){const a=back((lt-0.3)/0.5);cta.style.opacity=clamp((lt-0.3)/0.2);cta.style.transform=`scale(${0.7+0.3*a})`;} else cta.style.opacity=0;
-  // subtitle
-  const sub=$('sub'); sub.innerHTML=s[3]; const sa=ease((lt-0.1)/0.3); sub.style.opacity=sa; sub.style.transform=`translateY(${(1-sa)*14}px)`;
-  // Ronî: nefes, konuşurken hafif zıplama, girişte/çıkışta sallanma
-  const talk=lt>0.3&&lt<0.3+VO[k]?Math.abs(Math.sin(t*9))*0.025:0;
-  const sway=(k===0||k===5)?Math.sin(t*4)*3:Math.sin(t*1.5)*1;
+  if(k===LAST){const o=1-ease(lt/0.4);win.style.opacity=o;win.style.transform=`scale(${0.9+0.1*o})`;}
+  else{const wi=back(t/0.6);win.style.opacity=clamp(t/0.3);win.style.transform=`translateY(${(1-wi)*60}px)`;}
+  SC.forEach((x,i)=>{if(x[0]==='cta')return;const sc=$(x[0]);
+    if(i===k){const a=ease(lt/0.35);sc.style.opacity=a;sc.style.transform=`translateX(${(1-a)*40}px)`;}else sc.style.opacity=0;});
+  const id=c[0];
+  if(id==='s0'){type($('p0'),P[0],s0+0.5,t,26);$('a0').style.opacity=ease((lt-2.2)/0.4);
+    const st=$('st0');const sa=clamp((lt-2.9)/0.25);st.style.opacity=sa;st.style.transform=`rotate(-10deg) scale(${1.8-0.8*ease(sa)})`;}
+  if(id==='sP'){const tg=$('tagP');const a=back((lt-0.8)/0.4);tg.style.opacity=clamp((lt-0.8)/0.15);tg.style.transform=`scale(${a}) rotate(-3deg)`;
+    [...$('cP').children].forEach((ch,j)=>{const q=(lt-2.2-j*0.25);ch.style.opacity=clamp(q/0.15);ch.style.transform=`scale(${back(q/0.35)})`;});}
+  const ri={s1:1,s2:2,s3:3}[id];
+  if(ri){type($('p'+ri),P[ri],s0+0.4,t,24);const cc=$('c'+ri);
+    if(cc){[...cc.children].forEach((ch,j)=>{const q=lt-2.6-j*0.2;ch.style.opacity=clamp(q/0.15);ch.style.transform=`scale(${back(q/0.35)})`;});}}
+  if(id==='s4'){const a=back((lt-0.3)/0.5);$('a4').style.opacity=clamp((lt-0.3)/0.2);$('a4').style.transform=`scale(${0.85+0.15*a})`;}
+  if(id==='sC'){type($('pC'),P[4],s0+0.4,t,20);for(let j=0;j<4;j++){const q=lt-2.2-j*0.6;const o=$('o'+j);o.style.opacity=clamp(q/0.2);o.style.transform=`translateX(${(1-ease(q/0.3))*20}px)`;}}
+  const cta=$('cta'); if(k===LAST){const a=back((lt-0.3)/0.5);cta.style.opacity=clamp((lt-0.3)/0.2);cta.style.transform=`scale(${0.7+0.3*a})`;} else cta.style.opacity=0;
+  const sub=$('sub'); sub.innerHTML=c[2]; const sa=ease((lt-0.1)/0.3); sub.style.opacity=sa; sub.style.transform=`translateY(${(1-sa)*14}px)`;
+  const talk=lt>VS&&lt<VS+VO[k]?Math.abs(Math.sin(t*9))*0.025:0;
+  const wave=(k===0||k===LAST);
+  const sway=wave?Math.sin(t*4)*3:Math.sin(t*1.5)*1;
   const enter=back(t/0.7);
   $('roni').style.transform=`translateY(${(1-enter)*120+Math.sin(t*3)*2}px) rotate(${sway}deg) scale(${1+talk},${1-talk})`;
 }
