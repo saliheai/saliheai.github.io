@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
+#stage{position:relative;width:540px;height:960px;background:#efe8dc;
+  background-image:radial-gradient(#c9bfae 1.2px,transparent 1.3px);background-size:22px 22px;font-family:Poppins,sans-serif;color:#111}
+.top{position:absolute;top:26px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center}
+.pill{background:#111;color:#f5c842;font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;letter-spacing:.3px}
+.steps{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono';font-weight:700;font-size:13px}
+.box{width:26px;height:26px;border:2.5px solid #111;border-radius:6px;display:grid;place-items:center;font-size:13px;background:#fff}
+.box.on{background:#f5c842}
+.title{position:absolute;left:24px;right:24px;top:78px;font-family:Anton,sans-serif;font-size:64px;line-height:1.18;padding-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.title .hl{background:#f5c842;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.win{position:absolute;left:22px;right:22px;top:330px;height:370px;background:#fff;border:3px solid #111;border-radius:18px;box-shadow:8px 8px 0 #111;overflow:hidden}
+.bar{height:46px;border-bottom:3px solid #111;display:flex;align-items:center;padding:0 16px;gap:7px;font-family:'JetBrains Mono';font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%}
+.bar .r{margin-left:auto;color:#555}
+.body{position:relative;height:318px;padding:22px}
+.scene{position:absolute;inset:0;padding:22px;opacity:0}
+.label{font-family:'JetBrains Mono';font-size:14px;color:#666;margin-bottom:12px}
+.prompt{border:3px solid #111;border-radius:14px;background:#efe8dc;padding:16px 18px;font-family:'JetBrains Mono';font-weight:700;font-size:19px;line-height:1.45;color:#1d43e0;min-height:70px;box-shadow:5px 5px 0 #111}
+.prompt.bad{color:#111;background:#fff}
+.ai{margin-top:16px;border-radius:14px;padding:14px 16px;font-size:17px;background:#f3f3f3;border:2px dashed #bbb;color:#777}
+.ai.good{background:#fff7d6;border:3px solid #111;color:#111;box-shadow:5px 5px 0 #111}
+.stamp{position:absolute;right:26px;top:150px;font-family:Anton;font-size:44px;color:#e2412f;border:5px solid #e2412f;padding:2px 14px;border-radius:10px;transform:rotate(-10deg)}
+.cursor{display:inline-block;width:3px;height:22px;background:#111;vertical-align:-4px;margin-left:2px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{font-family:'JetBrains Mono';font-weight:700;font-size:14px;padding:6px 12px;border:2.5px solid #111;border-radius:999px;background:#fff}
+.chip.y{background:#f5c842}.chip.b{background:#c9d7ff}.chip.p{background:#f9d3c0}
+.bubble{position:absolute;left:22px;right:22px;bottom:34px;height:150px;display:flex;align-items:center;gap:14px}
+.roni{width:118px;height:150px;flex:none}
+.sub{flex:1;background:#111;color:#fff;font-weight:800;font-size:22px;line-height:1.25;padding:16px 18px;border-radius:16px;position:relative}
+.sub:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#111;border-left:0}
+.sub .y{color:#f5c842}
+.handle{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:'JetBrains Mono';font-size:12px;color:#6b6252}
+.cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;text-align:center}
+.cta .big{font-family:Anton;font-size:52px;line-height:1.25;text-transform:uppercase}
+.save{width:110px;height:110px;border:4px solid #111;border-radius:22px;background:#f5c842;display:grid;place-items:center;box-shadow:6px 6px 0 #111}
+</style></head>
+<body><div id="stage">
+  <div class="top">
+    <div class="pill">RONİ · AI ATÖLYESİ</div>
+    <div class="steps">ADIM <div class="box" id="b1"></div><div class="box" id="b2"></div><div class="box" id="b3"></div></div>
+  </div>
+  <div class="title" id="title"></div>
+
+  <div class="win" id="win">
+    <div class="bar"><span class="dot" style="background:#f5c842"></span><span class="dot" style="background:#1d43e0"></span><span class="dot" style="background:#111"></span>
+      <span id="wname" style="margin-left:8px">prompt.txt</span><span class="r" id="wstep"></span></div>
+    <div class="body">
+      <div class="scene" id="s0">
+        <div class="label">senin promptun</div>
+        <div class="prompt bad" id="p0"></div>
+        <div class="ai" id="a0">✨ Harika bir gün! Kahvenizi alın ve keyfini çıkarın! ✨ #kahve #mutluluk</div>
+        <div class="stamp" id="st0">SIKICI</div>
+      </div>
+      <div class="scene" id="s1">
+        <div class="label">kural 1 · rol ver</div>
+        <div class="prompt" id="p1"></div>
+        <div class="chips" id="c1"><span class="chip y">uzman</span><span class="chip b">bakış açısı</span><span class="chip p">ton</span></div>
+      </div>
+      <div class="scene" id="s2">
+        <div class="label">kural 2 · hedef + kitle</div>
+        <div class="prompt" id="p2"></div>
+        <div class="chips" id="c2"><span class="chip y">ne için?</span><span class="chip b">kime?</span><span class="chip p">nasıl?</span></div>
+      </div>
+      <div class="scene" id="s3">
+        <div class="label">kural 3 · örnek göster</div>
+        <div class="prompt" id="p3"></div>
+      </div>
+      <div class="scene" id="s4">
+        <div class="label">sonuç</div>
+        <div class="ai good" id="a4">Pazartesi yorgunluğu mu? ☕ Bugün ilk yudum bizden. Kapıda "Roni" de, sürprizi gör. Sen sabah kahveni nasıl içersin?</div>
+        <div class="chips"><span class="chip y">rol ✓</span><span class="chip b">hedef ✓</span><span class="chip p">örnek ✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta" id="cta">
+    <div class="save"><svg width="54" height="64" viewBox="0 0 24 28"><path d="M3 2h18v24l-9-6-9 6z" fill="#111"/></svg></div>
+    <div class="big">Kaydet<br>sonra <span style="background:#f5c842;padding:0 8px">dene</span></div>
+    <div style="font-family:'JetBrains Mono';font-weight:700;font-size:20px">@itsroni.ai</div>
+  </div>
+
+  <div class="bubble" id="bubble">
+    <svg class="roni" id="roni" viewBox="0 0 118 150">
+      <g id="roniBody">
+        <path d="M14 150c0-34 20-52 45-52s45 18 45 52z" fill="#1d43e0" stroke="#111" stroke-width="3"/>
+        <path d="M59 6c-28 0-44 22-44 48 0 20 8 38 18 48 8 8 18 12 26 12s18-4 26-12c10-10 18-28 18-48C103 28 87 6 59 6z" fill="#7c4dbd" stroke="#111" stroke-width="3"/>
+        <ellipse cx="59" cy="60" rx="28" ry="32" fill="#f6d2b4" stroke="#111" stroke-width="3"/>
+        <path d="M31 50c4-20 16-28 28-28s24 8 28 28c-8-8-18-12-28-12s-20 4-28 12z" fill="#7c4dbd" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+        <g id="eyes"><ellipse cx="48" cy="60" rx="3.6" ry="4.4" fill="#111"/><ellipse cx="70" cy="60" rx="3.6" ry="4.4" fill="#111"/></g>
+        <circle cx="41" cy="72" r="4.5" fill="#f0a28a" opacity=".7"/><circle cx="77" cy="72" r="4.5" fill="#f0a28a" opacity=".7"/>
+        <path id="mouth" d="M51 76q8 7 16 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="hand"><circle cx="104" cy="104" r="9" fill="#f6d2b4" stroke="#111" stroke-width="3"/></g>
+    </svg>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="handle">@itsroni.ai · Roni | Yapay Zeka Atölyesi</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const back=x=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const type=(el,txt,t0,t,cps=22)=>{const n=Math.floor(clamp((t-t0)*cps,0,txt.length));el.innerHTML=txt.slice(0,n).replace(/\n/g,'<br>')+(n<txt.length||Math.floor(t*2)%2===0?'<span class="cursor"></span>':'')};
+
+const S=[ // [start,end, title html, sub html, step, winStep]
+ [0,4,'Promptun kötü değil, <span class="hl">eksik</span>','Yapay zekadan hep <span class="y">sıkıcı</span> cevap mı alıyorsun?',0,''],
+ [4,8.5,'Kural 1:<br><span class="hl">Rol</span> ver','Önce ona <span class="y">kim olduğunu</span> söyle.',1,'adım 1/3'],
+ [8.5,13,'Kural 2:<br>hedef + <span class="hl">kitle</span>','Ne için, <span class="y">kime</span> yazıyor? Söyle.',2,'adım 2/3'],
+ [13,17.5,'Kural 3:<br><span class="hl">Örnek</span> göster','Beğendiğin tonda <span class="y">bir örnek</span> ver.',3,'adım 3/3'],
+ [17.5,21,'Fark <span class="hl">ortada</span>','Aynı yapay zeka. Sadece <span class="y">daha iyi prompt.</span>',3,'sonuç'],
+ [21,24,'','Bunu <span class="y">kaydet</span>, ilk promptunda dene!',3,'']
+];
+const P=['bana kahve dükkanım için caption yaz',
+ 'Sen 10 yıllık bir Instagram editörüsün.',
+ 'Kahve dükkanım için caption yaz. Kitle: 25-35 yaş, sabah işe gidenler. Samimi olsun.',
+ 'Şu tonda yaz: "Bugün kahven bizden ☕" Kısa, soruyla bitsin.'];
+const DUR=24;
+
+function render(t){
+  let k=S.findIndex(s=>t>=s[0]&&t<s[1]); if(k<0)k=S.length-1;
+  const s=S[k], lt=t-s[0];
+  // title
+  const ti=$('title'); ti.innerHTML=s[2];
+  const tin=ease(lt/0.45); ti.style.opacity=tin; ti.style.transform=`translateY(${(1-tin)*30}px)`;
+  // steps
+  ['b1','b2','b3'].forEach((b,i)=>{const on=s[4]>i;const el=$(b);el.className='box'+(on?' on':'');el.textContent=on?i+1:'';
+    const pop= (s[4]===i+1)? back(lt/0.4):1; el.style.transform=`scale(${on?pop:1})`;});
+  $('wstep').textContent=s[5];
+  // window
+  const win=$('win');
+  if(k===5){const o=1-ease(lt/0.4);win.style.opacity=o;win.style.transform=`scale(${0.9+0.1*o})`;}
+  else{const wi=k===0?back(t/0.6):1;win.style.opacity=clamp(t/0.3);win.style.transform=`translateY(${(1-wi)*60}px)`;}
+  for(let i=0;i<5;i++){const sc=$('s'+i);
+    if(i===k){const a=ease(lt/0.35);sc.style.opacity=a;sc.style.transform=`translateX(${(1-a)*40}px)`;}else sc.style.opacity=0;}
+  if(k===0){type($('p0'),P[0],0.5,t,26);const a=ease((t-2.2)/0.4);$('a0').style.opacity=a;
+    const st=$('st0');const sa=clamp((t-2.9)/0.25);st.style.opacity=sa;st.style.transform=`rotate(-10deg) scale(${1.8-0.8*ease(sa)})`;}
+  if(k>=1&&k<=3){type($('p'+k),P[k],s[0]+0.4,t,24);const c=$('c'+k);
+    if(c){[...c.children].forEach((ch,j)=>{const a=back((t-s[0]-2.6-j*0.2)/0.35);ch.style.opacity=clamp((t-s[0]-2.6-j*0.2)/0.15);ch.style.transform=`scale(${a})`;});}}
+  if(k===4){const a=back((lt-0.3)/0.5);$('a4').style.opacity=clamp((lt-0.3)/0.2);$('a4').style.transform=`scale(${0.85+0.15*a})`;}
+  // CTA
+  const cta=$('cta'); if(k===5){const a=back((lt-0.3)/0.5);cta.style.opacity=clamp((lt-0.3)/0.2);cta.style.transform=`scale(${0.7+0.3*a})`;} else cta.style.opacity=0;
+  // subtitle
+  const sub=$('sub'); sub.innerHTML=s[3]; const sa=ease((lt-0.1)/0.3); sub.style.opacity=sa; sub.style.transform=`translateY(${(1-sa)*14}px)`;
+  // Roni: bob, blink, talk, wave
+  $('roniBody').setAttribute('transform',`translate(0 ${Math.sin(t*3)*2})`);
+  const blink=(t%3.2)<0.12; $('eyes').setAttribute('transform',blink?'translate(0 60) scale(1 .15) translate(0 -60)':'');
+  const talk=lt>0.1&&lt<2.6?Math.abs(Math.sin(t*14)):0;
+  $('mouth').setAttribute('d',`M51 76q8 ${7+talk*6} 16 0`);
+  const wave=(k===0||k===5)?Math.sin(t*9)*18:0;
+  $('hand').style.opacity=(k===0||k===5)?1:0;$('hand').setAttribute('transform',`translate(${k===0||k===5?6:0} ${k===0||k===5?-40:0}) rotate(${wave} 104 104)`);
+}
+window.render=render; window.DUR=DUR; render(0);
+</script></body></html>
