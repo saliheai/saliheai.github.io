@@ -29,19 +29,20 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .chip{font-family:'JetBrains Mono';font-weight:700;font-size:14px;padding:6px 12px;border:2.5px solid #111;border-radius:999px;background:#fff}
 .chip.y{background:#f5c842}.chip.b{background:#c9d7ff}.chip.p{background:#f9d3c0}
-.bubble{position:absolute;left:22px;right:22px;bottom:34px;height:150px;display:flex;align-items:center;gap:14px}
-.roni{width:118px;height:150px;flex:none}
-.sub{flex:1;background:#111;color:#fff;font-weight:800;font-size:22px;line-height:1.25;padding:16px 18px;border-radius:16px;position:relative}
+.bubble{position:absolute;left:22px;right:22px;bottom:34px;height:150px;display:flex;align-items:center}
+.roniwrap{position:absolute;left:-6px;bottom:-34px;width:196px;height:210px}
+#roni{width:196px;transform-origin:50% 100%;filter:drop-shadow(4px 4px 0 rgba(17,17,17,.18))}
+.sub{flex:1;margin-left:190px;background:#111;color:#fff;font-weight:800;font-size:22px;line-height:1.25;padding:16px 18px;border-radius:16px;position:relative}
 .sub:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#111;border-left:0}
 .sub .y{color:#f5c842}
-.handle{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:'JetBrains Mono';font-size:12px;color:#6b6252}
+.handle{position:absolute;bottom:10px;left:200px;right:22px;text-align:right;font-family:'JetBrains Mono';font-size:12px;color:#6b6252}
 .cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;text-align:center}
 .cta .big{font-family:Anton;font-size:52px;line-height:1.25;text-transform:uppercase}
 .save{width:110px;height:110px;border:4px solid #111;border-radius:22px;background:#f5c842;display:grid;place-items:center;box-shadow:6px 6px 0 #111}
 </style></head>
 <body><div id="stage">
   <div class="top">
-    <div class="pill">RONİ · AI ATÖLYESİ</div>
+    <div class="pill">RONÎ · AI ATÖLYESİ</div>
     <div class="steps">ADIM <div class="box" id="b1"></div><div class="box" id="b2"></div><div class="box" id="b3"></div></div>
   </div>
   <div class="title" id="title"></div>
@@ -72,7 +73,7 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
       </div>
       <div class="scene" id="s4">
         <div class="label">sonuç</div>
-        <div class="ai good" id="a4">Pazartesi yorgunluğu mu? ☕ Bugün ilk yudum bizden. Kapıda "Roni" de, sürprizi gör. Sen sabah kahveni nasıl içersin?</div>
+        <div class="ai good" id="a4">Pazartesi yorgunluğu mu? ☕ Bugün ilk yudum bizden. Kapıda "Ronî" de, sürprizi gör. Sen sabah kahveni nasıl içersin?</div>
         <div class="chips"><span class="chip y">rol ✓</span><span class="chip b">hedef ✓</span><span class="chip p">örnek ✓</span></div>
       </div>
     </div>
@@ -85,21 +86,10 @@ html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
   </div>
 
   <div class="bubble" id="bubble">
-    <svg class="roni" id="roni" viewBox="0 0 118 150">
-      <g id="roniBody">
-        <path d="M14 150c0-34 20-52 45-52s45 18 45 52z" fill="#1d43e0" stroke="#111" stroke-width="3"/>
-        <path d="M59 6c-28 0-44 22-44 48 0 20 8 38 18 48 8 8 18 12 26 12s18-4 26-12c10-10 18-28 18-48C103 28 87 6 59 6z" fill="#7c4dbd" stroke="#111" stroke-width="3"/>
-        <ellipse cx="59" cy="60" rx="28" ry="32" fill="#f6d2b4" stroke="#111" stroke-width="3"/>
-        <path d="M31 50c4-20 16-28 28-28s24 8 28 28c-8-8-18-12-28-12s-20 4-28 12z" fill="#7c4dbd" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
-        <g id="eyes"><ellipse cx="48" cy="60" rx="3.6" ry="4.4" fill="#111"/><ellipse cx="70" cy="60" rx="3.6" ry="4.4" fill="#111"/></g>
-        <circle cx="41" cy="72" r="4.5" fill="#f0a28a" opacity=".7"/><circle cx="77" cy="72" r="4.5" fill="#f0a28a" opacity=".7"/>
-        <path id="mouth" d="M51 76q8 7 16 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-      </g>
-      <g id="hand"><circle cx="104" cy="104" r="9" fill="#f6d2b4" stroke="#111" stroke-width="3"/></g>
-    </svg>
+    <div class="roniwrap"><img id="roni" src="roni-bust.png"></div>
     <div class="sub" id="sub"></div>
   </div>
-  <div class="handle">@itsroni.ai · Roni | Yapay Zeka Atölyesi</div>
+  <div class="handle">@itsroni.ai · Ronî | Yapay Zeka Atölyesi</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -147,13 +137,11 @@ function render(t){
   const cta=$('cta'); if(k===5){const a=back((lt-0.3)/0.5);cta.style.opacity=clamp((lt-0.3)/0.2);cta.style.transform=`scale(${0.7+0.3*a})`;} else cta.style.opacity=0;
   // subtitle
   const sub=$('sub'); sub.innerHTML=s[3]; const sa=ease((lt-0.1)/0.3); sub.style.opacity=sa; sub.style.transform=`translateY(${(1-sa)*14}px)`;
-  // Roni: bob, blink, talk, wave
-  $('roniBody').setAttribute('transform',`translate(0 ${Math.sin(t*3)*2})`);
-  const blink=(t%3.2)<0.12; $('eyes').setAttribute('transform',blink?'translate(0 60) scale(1 .15) translate(0 -60)':'');
-  const talk=lt>0.1&&lt<2.6?Math.abs(Math.sin(t*14)):0;
-  $('mouth').setAttribute('d',`M51 76q8 ${7+talk*6} 16 0`);
-  const wave=(k===0||k===5)?Math.sin(t*9)*18:0;
-  $('hand').style.opacity=(k===0||k===5)?1:0;$('hand').setAttribute('transform',`translate(${k===0||k===5?6:0} ${k===0||k===5?-40:0}) rotate(${wave} 104 104)`);
+  // Ronî: nefes, konuşurken hafif zıplama, girişte/çıkışta sallanma
+  const talk=lt>0.1&&lt<2.6?Math.abs(Math.sin(t*9))*0.025:0;
+  const sway=(k===0||k===5)?Math.sin(t*4)*3:Math.sin(t*1.5)*1;
+  const enter=back(t/0.7);
+  $('roni').style.transform=`translateY(${(1-enter)*120+Math.sin(t*3)*2}px) rotate(${sway}deg) scale(${1+talk},${1-talk})`;
 }
 window.render=render; window.DUR=DUR; render(0);
 </script></body></html>
