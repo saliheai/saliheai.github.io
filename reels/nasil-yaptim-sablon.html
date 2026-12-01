@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#efe8dc}
+#stage{position:relative;width:540px;height:960px;background:#efe8dc;
+  background-image:radial-gradient(#c9bfae 1.2px,transparent 1.3px);background-size:22px 22px;font-family:Poppins,sans-serif;color:#111}
+.top{position:absolute;top:26px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center}
+.pill{background:#111;color:#f5c842;font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;letter-spacing:.3px}
+.steps{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono';font-weight:700;font-size:13px}
+.box{width:26px;height:26px;border:2.5px solid #111;border-radius:6px;display:grid;place-items:center;font-size:13px;background:#fff}
+.box.on{background:#f5c842}
+.title{position:absolute;left:24px;right:24px;top:78px;font-family:Anton,sans-serif;font-size:64px;line-height:1.18;padding-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.title .hl{background:#f5c842;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.win{position:absolute;left:22px;right:22px;top:330px;height:370px;background:#fff;border:3px solid #111;border-radius:18px;box-shadow:8px 8px 0 #111;overflow:hidden}
+.bar{height:46px;border-bottom:3px solid #111;display:flex;align-items:center;padding:0 16px;gap:7px;font-family:'JetBrains Mono';font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%}
+.bar .r{margin-left:auto;color:#555}
+.body{position:relative;height:318px;padding:22px}
+.scene{position:absolute;inset:0;padding:22px;opacity:0}
+.label{font-family:'JetBrains Mono';font-size:14px;color:#666;margin-bottom:12px}
+.prompt{border:3px solid #111;border-radius:14px;background:#efe8dc;padding:16px 18px;font-family:'JetBrains Mono';font-weight:700;font-size:19px;line-height:1.45;color:#1d43e0;min-height:70px;box-shadow:5px 5px 0 #111}
+.prompt.bad{color:#111;background:#fff}
+.ai{margin-top:16px;border-radius:14px;padding:14px 16px;font-size:17px;background:#f3f3f3;border:2px dashed #bbb;color:#777}
+.ai.good{background:#fff7d6;border:3px solid #111;color:#111;box-shadow:5px 5px 0 #111}
+.stamp{position:absolute;right:26px;top:150px;font-family:Anton;font-size:44px;color:#e2412f;border:5px solid #e2412f;padding:2px 14px;border-radius:10px;transform:rotate(-10deg)}
+.cursor{display:inline-block;width:3px;height:22px;background:#111;vertical-align:-4px;margin-left:2px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{font-family:'JetBrains Mono';font-weight:700;font-size:14px;padding:6px 12px;border:2.5px solid #111;border-radius:999px;background:#fff}
+.chip.y{background:#f5c842}.chip.b{background:#c9d7ff}.chip.p{background:#f9d3c0}
+.bubble{position:absolute;left:22px;right:22px;bottom:34px;height:150px;display:flex;align-items:center}
+.roniwrap{position:absolute;left:-6px;bottom:-34px;width:196px;height:210px}
+#roni{width:196px;transform-origin:50% 100%;filter:drop-shadow(4px 4px 0 rgba(17,17,17,.18))}
+.sub{flex:1;margin-left:190px;background:#111;color:#fff;font-weight:800;font-size:22px;line-height:1.25;padding:16px 18px;border-radius:16px;position:relative}
+.sub:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#111;border-left:0}
+.sub .y{color:#f5c842}
+.handle{position:absolute;bottom:10px;left:200px;right:22px;text-align:right;font-family:'JetBrains Mono';font-size:12px;color:#6b6252}
+.cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;text-align:center}
+.cta .big{font-family:Anton;font-size:52px;line-height:1.25;text-transform:uppercase}
+.save{width:110px;height:110px;border:4px solid #111;border-radius:22px;background:#f5c842;display:grid;place-items:center;box-shadow:6px 6px 0 #111}
+.term{background:#14161c;border-radius:12px;padding:16px;height:270px;font-family:'JetBrains Mono';font-size:16px;line-height:1.7;color:#e8e8e8;border:3px solid #111}
+.term .cmd{color:#f5c842;font-weight:700}
+.term .ok{color:#6fdc8c;opacity:0}
+.tag{display:inline-block;margin-top:18px;font-family:Anton;font-size:34px;background:#f5c842;border:3px solid #111;border-radius:10px;padding:2px 14px;box-shadow:5px 5px 0 #111;opacity:0}
+.follow{font-family:Poppins;font-weight:800;font-size:24px;background:#1d43e0;color:#fff;border:3px solid #111;border-radius:14px;padding:10px 34px;box-shadow:6px 6px 0 #111}
+.phone{width:126px;height:224px;margin:0 auto;border:4px solid #111;border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 #111;background:#fff}
+.phone img{width:100%;height:100%;object-fit:cover}
+.msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:17px;font-weight:600;border:3px solid #111;margin-bottom:12px;opacity:0}
+.me{margin-left:auto;background:#1d43e0;color:#fff;border-bottom-right-radius:4px}
+.cl{background:#fff7d6;border-bottom-left-radius:4px}
+.file{display:flex;align-items:center;gap:14px;border:3px solid #111;border-radius:14px;padding:12px;background:#fff;box-shadow:5px 5px 0 #111}
+.file img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid #111;background:#f7f3e7}
+.prog{height:12px;border:2.5px solid #111;border-radius:99px;overflow:hidden;margin-top:8px;background:#fff}
+.prog i{display:block;height:100%;background:#f5c842;width:0}
+.wave{display:flex;align-items:center;justify-content:center;gap:6px;height:130px}
+.wave i{width:10px;border-radius:6px;background:#1d43e0;border:2px solid #111}
+</style></head>
+<body><div id="stage">
+  <div class="top">
+    <div class="pill">RONÎ · AI ATÖLYESİ</div>
+    <div class="steps">ADIM <div class="box" id="b1"></div><div class="box" id="b2"></div><div class="box" id="b3"></div></div>
+  </div>
+  <div class="title" id="title"></div>
+  <div class="win" id="win">
+    <div class="bar"><span class="dot" style="background:#f5c842"></span><span class="dot" style="background:#1d43e0"></span><span class="dot" style="background:#111"></span>
+      <span id="wname" style="margin-left:8px"></span><span class="r" id="wstep"></span></div>
+    <div class="body">
+      <div class="scene" id="s0"><div class="label">geçen video</div><div class="phone" id="ph"><img src="kapak.png"></div></div>
+      <div class="scene" id="s1"><div class="label">kod yazmadım, sadece yazıştım</div>
+        <div class="msg me" id="m1">Ronî için Reels yapmak istiyorum, nasıl başlarız?</div>
+        <div class="msg cl" id="m2">Hemen başlayalım! Önce Ronî'nin resmini gönder 💛</div>
+        <div class="chips" id="cK" style="justify-content:center"><span class="chip p">kod ✗</span><span class="chip y">yazışma ✓</span></div></div>
+      <div class="scene" id="s2"><div class="label">adım 1 · karakterini yükle</div>
+        <div class="file"><img src="roni.png"><div style="flex:1"><div style="font-family:'JetBrains Mono';font-weight:700;font-size:17px">roni.png</div><div class="prog"><i id="pg"></i></div>
+        <div id="upok" style="font-family:'JetBrains Mono';font-size:14px;color:#1a8a3a;margin-top:6px;opacity:0">✓ yüklendi</div></div></div></div>
+      <div class="scene" id="s3"><div class="label">adım 2 · tek cümle yaz</div><div class="prompt" id="p3"></div></div>
+      <div class="scene" id="s4"><div class="label">adım 3 · sesini kaydet, gönder</div><div class="wave" id="wv"></div>
+        <div style="text-align:center"><span class="chip y" id="sok" style="opacity:0">ses.m4a ✓</span></div></div>
+      <div class="scene" id="s5"><div class="term"><div><span class="cmd">&gt;</span> <span style="color:#aaa">Claude çalışıyor...</span></div>
+          <div class="ok" id="o0">✓ senaryo</div><div class="ok" id="o1">✓ animasyon</div><div class="ok" id="o2">✓ alt yazılar</div><div class="ok" id="o3">✓ ses yerleştirildi</div><div class="ok" id="o4">✓ video.mp4 hazır 🎬</div></div></div>
+      <div class="scene" id="s6"><div class="label">beğenmediğin yeri söyle</div>
+        <div class="msg me" id="m3">Seslendirme kötü oldu, kendi sesimi kullanalım</div>
+        <div class="msg cl" id="m4">Tamam! Sesini temizleyip yerleştirdim ✓</div></div>
+    </div>
+  </div>
+  <div class="cta" id="cta">
+    <div class="big">Sen de<br><span style="background:#f5c842;padding:0 8px">dene</span></div>
+    <div class="follow">💬 Yoruma yaz</div>
+    <div style="font-family:'JetBrains Mono';font-weight:700;font-size:20px">@itsroni.ai</div>
+  </div>
+  <div class="bubble"><div class="roniwrap"><img id="roni" src="roni-bust.png"></div><div class="sub" id="sub"></div></div>
+  <div class="handle">@itsroni.ai · Ronî | Yapay Zeka Atölyesi</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const back=x=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const type=(el,txt,t0,t,cps=22)=>{const n=Math.floor(clamp((t-t0)*cps,0,txt.length));el.innerHTML=txt.slice(0,n)+(n<txt.length||Math.floor(t*2)%2===0?'<span class="cursor"></span>':'')};
+const y=x=>'<span class="y">'+x+'</span>', h=x=>'<span class="hl">'+x+'</span>';
+const pop=(el,q)=>{el.style.opacity=clamp(q/0.15);el.style.transform=`scale(${back(q/0.35)})`;};
+const SC=[
+ ['s0','Nasıl '+h('yaptım?'),'Geçen videoyu '+y('nasıl yaptım?'),0,'video',''],
+ ['s1','Kod '+h('yok'),'Sadece '+y('yazışarak')+' yaptım. Claude Code ile.',0,'claude code',''],
+ ['s2','Ronî\'yi '+h('yükle'),'Karakterimin '+y('resmini')+' yükledim.',1,'claude code','adım 1/3'],
+ ['s3','Tek '+h('cümle')+' yaz','Ne anlatmak istediğimi '+y('tek cümleyle')+' yazdım.',2,'claude code','adım 2/3'],
+ ['s4','Sesini '+h('gönder'),'Metni '+y('kendi sesimle')+' okudum.',3,'claude code','adım 3/3'],
+ ['s5','Gerisi '+h('Claude')+'\'da','Animasyon, alt yazı, ses: '+y('hepsini o yaptı.'),3,'claude code',''],
+ ['s6','Beğenmedin mi? '+h('Söyle'),'Beğenmediğim yeri söyledim, '+y('hemen düzeltti.'),3,'claude code',''],
+ ['cta','','Sen de dene! Takıldığın yeri '+y('yoruma yaz.'),3,'','']
+];
+const D=__D__;
+const VO=__VO__;
+const VS=0.3;
+const ST=D.map((_,i)=>D.slice(0,i).reduce((a,b)=>a+b,0));
+const DUR=D.reduce((a,b)=>a+b,0);
+const LAST=SC.length-1;
+const wv=$('wv'); for(let i=0;i<18;i++){const b=document.createElement('i');wv.appendChild(b);}
+function render(t){
+  let k=ST.findIndex((s,i)=>t>=s&&t<s+D[i]); if(k<0)k=LAST;
+  const c=SC[k], s0=ST[k], lt=t-s0, id=c[0];
+  const ti=$('title'); ti.innerHTML=c[1]; const tin=ease(lt/0.45); ti.style.opacity=tin; ti.style.transform=`translateY(${(1-tin)*30}px)`;
+  ['b1','b2','b3'].forEach((b,i)=>{const on=c[3]>i;const el=$(b);el.className='box'+(on?' on':'');el.textContent=on?i+1:'';
+    const p=(c[3]===i+1&&SC[k-1]&&SC[k-1][3]!==c[3])?back(lt/0.4):1; el.style.transform=`scale(${on?p:1})`;});
+  $('wname').textContent=c[4]; $('wstep').textContent=c[5];
+  const win=$('win');
+  if(k===LAST){const o=1-ease(lt/0.4);win.style.opacity=o;win.style.transform=`scale(${0.9+0.1*o})`;}
+  else{const wi=back(t/0.6);win.style.opacity=clamp(t/0.3);win.style.transform=`translateY(${(1-wi)*60}px)`;}
+  SC.forEach((x,i)=>{if(x[0]==='cta')return;const sc=$(x[0]);
+    if(i===k){const a=ease(lt/0.35);sc.style.opacity=a;sc.style.transform=`translateX(${(1-a)*40}px)`;}else sc.style.opacity=0;});
+  if(id==='s0'){$('ph').style.transform=`rotate(${Math.sin(t*2)*3}deg) scale(${back(lt/0.6)})`;}
+  if(id==='s1'){pop($('m1'),lt-0.5);pop($('m2'),lt-1.8);[...$('cK').children].forEach((ch,j)=>pop(ch,lt-3-j*0.2));}
+  if(id==='s2'){const p=clamp((lt-0.5)/1.6);$('pg').style.width=(ease(p)*100)+'%';$('upok').style.opacity=clamp((lt-2.2)/0.2);}
+  if(id==='s3'){type($('p3'),'Ronî için "prompt" konulu Reels yap',s0+0.4,t,22);}
+  if(id==='s4'){[...wv.children].forEach((b,i)=>{const a=lt>0.4&&lt<VS+VO[k]?0.35+0.65*Math.abs(Math.sin(t*7+i*1.3)*Math.cos(t*3+i)):0.15;b.style.height=(20+a*100)+'px';});
+    pop($('sok'),lt-2.5);}
+  if(id==='s5'){for(let j=0;j<5;j++){const q=lt-0.6-j*0.5;const o=$('o'+j);o.style.opacity=clamp(q/0.2);o.style.transform=`translateX(${(1-ease(q/0.3))*20}px)`;}}
+  if(id==='s6'){pop($('m3'),lt-0.4);pop($('m4'),lt-2.0);}
+  const cta=$('cta'); if(k===LAST){const a=back((lt-0.3)/0.5);cta.style.opacity=clamp((lt-0.3)/0.2);cta.style.transform=`scale(${0.7+0.3*a})`;} else cta.style.opacity=0;
+  const sub=$('sub'); sub.innerHTML=c[2]; const sa=ease((lt-0.1)/0.3); sub.style.opacity=sa; sub.style.transform=`translateY(${(1-sa)*14}px)`;
+  const talk=lt>VS&&lt<VS+VO[k]?Math.abs(Math.sin(t*9))*0.025:0;
+  const wave=(k===0||k===LAST); const sway=wave?Math.sin(t*4)*3:Math.sin(t*1.5)*1; const enter=back(t/0.7);
+  $('roni').style.transform=`translateY(${(1-enter)*120+Math.sin(t*3)*2}px) rotate(${sway}deg) scale(${1+talk},${1-talk})`;
+}
+window.render=render; window.DUR=DUR; render(0);
+</script></body></html>
