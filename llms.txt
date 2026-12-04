@@ -7,7 +7,7 @@
 - Story-driven ads: 15-20 second sketches with characters and dialogue, edited for social media; the brand's product and website appear inside the story.
 - Loyal Customer Stories: a monthly series turning real long-time customers' stories into short films, with the customer's written consent and in their own words. No invented customers or fake reviews.
 - Production for agencies: white-label AI video production for an agency's clients, per project or monthly.
-- B2A (business to agent) websites: we restructure brand websites and e-commerce pages so AI shopping agents and assistants can read and recommend them (content in the HTML without JavaScript, schema.org structured data, llms.txt, monitoring of assistant recommendations). Starts with a free check.
+- B2A (business to agent) websites: we restructure brand websites and e-commerce pages so AI shopping agents and assistants can read and recommend them (content in the HTML without JavaScript, schema.org structured data, llms.txt, monitoring of assistant recommendations). Starts with a free check. Details: https://saliheai.github.io/b2a.html
 - Delivery: vertical (9:16) or horizontal (16:9), ready for Instagram, TikTok and websites.
 - Free sample: a 5-8 second sample with the brand's own product before any commitment.
 
