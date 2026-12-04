@@ -1,12 +1,13 @@
 # Salihe AI Studio
 
-> AI advertising studio based in Türkiye. We produce short AI-generated video ads for brands and agencies: product films, story-driven ads, loyal-customer story series and white-label production for agencies. Languages: Turkish, English, Arabic. Pricing is quoted per project ("price on request").
+> AI advertising studio based in Türkiye. We produce short AI-generated video ads for brands and agencies (product films, story-driven ads, loyal-customer story series, white-label production for agencies) and make brand websites readable for AI shopping agents (B2A). Languages: Turkish, English, Arabic. Pricing is quoted per project ("price on request").
 
 ## Services
 - Product films: 10-15 second cinematic product videos in a luxury brand style, made from the brand's product photos.
 - Story-driven ads: 15-20 second sketches with characters and dialogue, edited for social media; the brand's product and website appear inside the story.
 - Loyal Customer Stories: a monthly series turning real long-time customers' stories into short films, with the customer's written consent and in their own words. No invented customers or fake reviews.
 - Production for agencies: white-label AI video production for an agency's clients, per project or monthly.
+- B2A (business to agent) websites: we restructure brand websites and e-commerce pages so AI shopping agents and assistants can read and recommend them (content in the HTML without JavaScript, schema.org structured data, llms.txt, monitoring of assistant recommendations). Starts with a free check.
 - Delivery: vertical (9:16) or horizontal (16:9), ready for Instagram, TikTok and websites.
 - Free sample: a 5-8 second sample with the brand's own product before any commitment.
 
