@@ -1,0 +1,26 @@
+# Salihe AI Studio
+
+> AI advertising studio based in Türkiye. We produce short AI-generated video ads for brands and agencies: product films, story-driven ads, loyal-customer story series and white-label production for agencies. Languages: Turkish, English, Arabic. Pricing is quoted per project ("price on request").
+
+## Services
+- Product films: 10-15 second cinematic product videos in a luxury brand style, made from the brand's product photos.
+- Story-driven ads: 15-20 second sketches with characters and dialogue, edited for social media; the brand's product and website appear inside the story.
+- Loyal Customer Stories: a monthly series turning real long-time customers' stories into short films, with the customer's written consent and in their own words. No invented customers or fake reviews.
+- Production for agencies: white-label AI video production for an agency's clients, per project or monthly.
+- Delivery: vertical (9:16) or horizontal (16:9), ready for Instagram, TikTok and websites.
+- Free sample: a 5-8 second sample with the brand's own product before any commitment.
+
+## How to request a quote
+- What to send: 1-2 clear product photos, the message (new season, campaign, sale), preferred format (vertical/horizontal) and target channel.
+- WhatsApp: https://wa.me/905457143728
+- Email: hello.saliheai@gmail.com
+- Instagram: https://www.instagram.com/salihe.ai/
+
+## Selected work
+- [Footwear story ad](https://saliheai.github.io/yemekhazir.mp4): short comedy sketch for a footwear brand, published on the brand's own account.
+- [Footwear luxury product film](https://saliheai.github.io/ayakkabi.mp4): women's shoe and box, published on the brand's own account.
+- [Fashion](https://saliheai.github.io/moda.mp4): street walk scene for modest and women's fashion, 32K views.
+- [Skincare](https://saliheai.github.io/ciltbakim.mp4)
+- [Cosmetics](https://saliheai.github.io/kozmetik.mp4)
+- [Beverage](https://saliheai.github.io/icecek.mp4)
+- [Real estate](https://saliheai.github.io/emlak.mp4)
