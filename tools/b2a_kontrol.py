@@ -123,43 +123,47 @@ def analyse(html_src, base=None):
         root = '{0.scheme}://{0.netloc}/'.format(urllib.parse.urlsplit(base))
         s, r = fetch(root + 'robots.txt'); res['robots'] = robots_ai(r) if s == 200 else None
         s, l = fetch(root + 'llms.txt'); res['llms'] = (s == 200 and len(l.strip()) > 20 and '<html' not in l[:200].lower())
-        s, m = fetch(root + 'sitemap.xml'); res['sitemap'] = (s == 200 and '<urlset' in m or '<sitemapindex' in m)
+        s, m = fetch(root + 'sitemap.xml'); res['sitemap'] = (s == 200 and ('<urlset' in m or '<sitemapindex' in m))
     return res
 
 
 def score(r):
-    """Simple 0-100 readiness score; each check is explained in the report."""
+    """Simple 0-100 readiness score, explained in plain Turkish."""
     checks = []
-    def add(name, ok, weight, why, fix):
-        checks.append({'name': name, 'ok': ok, 'w': weight, 'why': why, 'fix': fix})
-    add('JavaScript olmadan okunan metin', r['words'] >= 300, 25,
-        f"Ajan bu sayfada {r['words']} kelime okuyabiliyor.",
-        'Ürün adı, açıklama, fiyat ve stok bilgisini sayfanın HTML\'ine doğrudan yerleştirmek.')
-    add('Sayfa başlığı ve açıklaması', bool(r['title']) and bool(r['desc']), 10,
-        f"Başlık: {r['title'] or 'yok'} · Açıklama: {'var' if r['desc'] else 'yok'}",
-        'Her sayfaya özgün bir başlık ve 1-2 cümlelik açıklama yazmak.')
+    def add(q, ok, w, good, bad, fix):
+        checks.append({'q': q, 'ok': ok, 'w': w, 'msg': good if ok else bad, 'fix': fix})
+    n = r['words']
+    add('Yapay zekâ sayfanızı okuyabiliyor mu?', n >= 300, 25,
+        f'Evet. Sayfanızda {n} kelime okuyabildi.',
+        f'Çok az. Sayfanızda sadece {n} kelime okuyabildi; ne sattığınızı göremiyor.',
+        'Ürün adlarını, açıklamaları ve fiyatları yapay zekânın görebileceği şekilde sayfaya yazmak.')
+    add('Sayfanın adı ve kısa tanımı var mı?', bool(r['title']) and bool(r['desc']), 10,
+        'Evet, var.', 'Eksik.',
+        'Sayfaya markanızı tek cümlede anlatan bir başlık ve kısa bir tanım eklemek.')
     has_org = any(t in r['types'] for t in ('Organization', 'Store', 'OnlineStore', 'LocalBusiness', 'ProfessionalService', 'Brand'))
-    add('Marka tanımı (schema.org)', has_org, 15,
-        'Markanın kim olduğu, iletişim ve sosyal hesapları makinenin okuyacağı dilde ' + ('tanımlı.' if has_org else 'tanımlı değil.'),
-        'Organization / OnlineStore yapılandırılmış verisi eklemek.')
+    add('Yapay zekâ markanızı tanıyor mu?', has_org, 15,
+        'Evet, markanızın kimlik bilgileri tanımlı.', 'Hayır, markanızın kim olduğu yapay zekâya anlatılmamış.',
+        'Markanızın adını, iletişim bilgilerini ve sosyal hesaplarını yapay zekânın anlayacağı bir "kimlik kartı" olarak sayfaya eklemek.')
     has_prod = 'Product' in r['types'] and 'Offer' in r['types']
-    add('Ürün ve fiyat verisi (schema.org)', has_prod, 20,
-        'Ürün, fiyat ve stok bilgisi yapılandırılmış veri olarak ' + ('var.' if has_prod else 'bulunamadı.'),
-        'Ürün sayfalarına Product + Offer verisi eklemek: fiyat, para birimi, stok, malzeme, beden, kargo, iade.')
+    add('Ürün, fiyat ve stok bilgisi anlaşılıyor mu?', has_prod, 20,
+        'Evet, ürün bilgileri yapay zekânın anlayacağı şekilde yazılmış.', 'Hayır, yapay zekâ ürünlerinizi ve fiyatlarınızı ayırt edemiyor.',
+        'Her ürüne fiyat, stok, malzeme, beden, kargo ve iade bilgisini yapay zekânın anlayacağı şekilde eklemek.')
     if r.get('llms') is not None:
-        add('llms.txt', bool(r['llms']), 10, 'Yapay zekâ ajanları için özet dosyası ' + ('var.' if r['llms'] else 'yok.'),
-            'Markayı, ürün kategorilerini, kargo ve iade koşullarını anlatan bir llms.txt hazırlamak.')
+        add('Yapay zekâya özel tanıtım dosyanız var mı?', bool(r['llms']), 10,
+            'Evet, var.', 'Hayır, yok.',
+            'Markanızı ve ürünlerinizi kısaca anlatan, yapay zekâya özel bir tanıtım dosyası hazırlamak.')
     if r.get('robots') is not None:
         blocked = [b for b, v in r['robots'].items() if v == 'engelli']
-        add('Yapay zekâ botlarına erişim', not blocked, 10,
-            'Engellenen yapay zekâ botları: ' + (', '.join(blocked) if blocked else 'yok.'),
-            'robots.txt dosyasında alışveriş asistanlarının botlarına izin verip vermeyeceğinize bilinçli karar vermek.')
+        add('Yapay zekâ asistanlarına kapınız açık mı?', not blocked, 10,
+            'Evet, asistanlar sitenize girebiliyor.', f'Bazı asistanların sitenize girmesi engellenmiş ({len(blocked)} tane).',
+            'Alışveriş asistanlarının sitenize girebildiğinden emin olmak.')
     if r.get('sitemap') is not None:
-        add('Site haritası', bool(r['sitemap']), 5, 'sitemap.xml ' + ('bulundu.' if r['sitemap'] else 'bulunamadı.'),
-            'Tüm ürün sayfalarını içeren güncel bir sitemap.xml yayınlamak.')
+        add('Sayfalarınızın listesi yayında mı?', bool(r['sitemap']), 5,
+            'Evet.', 'Hayır, bulunamadı.', 'Bütün ürün sayfalarınızın listesini (site haritası) yayınlamak.')
     alt_ok = r['imgs'] == 0 or r['imgs_alt'] / max(r['imgs'], 1) >= 0.8
-    add('Görsel açıklamaları', alt_ok, 5, f"{r['imgs']} görselin {r['imgs_alt']} tanesinde açıklama (alt) var.",
-        'Ürün görsellerine ürünü anlatan kısa açıklamalar eklemek.')
+    add('Fotoğrafların açıklaması var mı?', alt_ok, 5,
+        'Evet.', f"{r['imgs']} fotoğrafın sadece {r['imgs_alt']} tanesinde açıklama var.",
+        'Ürün fotoğraflarına ürünü anlatan kısa açıklamalar eklemek.')
     total = sum(c['w'] for c in checks)
     got = sum(c['w'] for c in checks if c['ok'])
     return round(100 * got / total), checks
@@ -169,60 +173,50 @@ def report(name, url, r, sc, checks):
     e = html.escape
     today = datetime.date.today().strftime('%d.%m.%Y')
     color = '#1f8a4c' if sc >= 70 else '#c98a00' if sc >= 40 else '#c0392b'
-    level = 'İyi durumda' if sc >= 70 else 'Geliştirilmeli' if sc >= 40 else 'Ajanlar sitenizi büyük ölçüde okuyamıyor'
-    rows = ''.join(
-        f"<tr><td>{'✅' if c['ok'] else '❌'}</td><td><b>{e(c['name'])}</b><br><span>{e(c['why'])}</span></td>"
-        f"<td>{'' if c['ok'] else e(c['fix'])}</td></tr>" for c in checks)
-    todo = [c for c in checks if not c['ok']]
-    todo.sort(key=lambda c: -c['w'])
-    todo_html = ''.join(f"<li><b>{e(c['name'])}:</b> {e(c['fix'])}</li>" for c in todo[:3]) or '<li>Temel kontrollerin hepsi geçti. Sıradaki adım, asistanlara ürün kategorinizi sorarak önerileri takip etmek.</li>'
-    bots = ''
-    if r.get('robots'):
-        bots = '<h2>Yapay zekâ botlarının erişimi</h2><p class="mut">robots.txt dosyanıza göre:</p><div class="bots">' + ''.join(
-            f"<span class='{'b-ok' if v == 'izin' else 'b-no'}'>{e(b)}: {v}</span>" for b, v in r['robots'].items()) + '</div>'
+    verdict = ('Yapay zekâ sitenizi büyük ölçüde okuyabiliyor.' if sc >= 70 else
+               'Yapay zekâ sitenizi kısmen okuyabiliyor, önemli eksikler var.' if sc >= 40 else
+               'Yapay zekâ sitenizi neredeyse hiç okuyamıyor.')
+    rows = ''.join(f"<li class='{'ok' if c['ok'] else 'no'}'><b>{e(c['q'])}</b><span>{e(c['msg'])}</span></li>" for c in checks)
+    todo = sorted([c for c in checks if not c['ok']], key=lambda c: -c['w'])[:3]
+    todo_html = ''.join(f"<li>{e(c['fix'])}</li>" for c in todo) or '<li>Temel her şey yerinde. Sıradaki adım: yapay zekâ asistanlarının sizi önerip önermediğini düzenli takip etmek.</li>'
+    sample = r['sample'][:220] + ('…' if len(r['sample']) > 220 else '')
     return f'''<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2A Kontrol Raporu · {e(name)}</title>
+<title>Yapay Zekâ Kontrol Raporu · {e(name)}</title>
 <style>
-body{{margin:0;background:#f4ede5;color:#1e1511;font:15px/1.55 Inter,system-ui,sans-serif}}
-.page{{max-width:860px;margin:0 auto;padding:40px 28px}}
-.top{{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #d8c9bb;padding-bottom:14px}}
-.brand{{font-family:Georgia,serif;font-weight:700;font-size:20px}}.brand b{{color:#ff3f86}}
-h1{{font-family:Georgia,serif;font-size:32px;margin:28px 0 4px}}h2{{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px}}
+@page{{size:A4;margin:12mm}}
+body{{margin:0;background:#f4ede5;color:#1e1511;font:14px/1.5 Inter,system-ui,sans-serif}}
+.page{{max-width:820px;margin:0 auto;padding:28px 24px}}
+.top{{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #d8c9bb;padding-bottom:10px}}
+.brand{{font-family:Georgia,serif;font-weight:700;font-size:18px}}.brand b{{color:#ff3f86}}
+h1{{font-family:Georgia,serif;font-size:26px;margin:18px 0 2px}}h2{{font-family:Georgia,serif;font-size:18px;margin:18px 0 8px}}
 .mut{{color:#6b5a50}}
-.score{{display:flex;gap:24px;align-items:center;background:#fff;border-radius:18px;padding:22px;margin-top:20px}}
-.ring{{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font:700 34px Georgia,serif;color:{color};border:10px solid {color};flex:none}}
-.kpis{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}}
-.kpi{{background:#fff;border-radius:14px;padding:14px}}.kpi strong{{display:block;font:700 26px Georgia,serif;color:#ff3f86}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}}
-td{{padding:12px;border-bottom:1px solid #eadfd3;vertical-align:top}}td:first-child{{width:28px}}td span{{color:#6b5a50;font-size:13px}}td:last-child{{width:42%;font-size:13px}}
-.sample{{background:#18110e;color:#f2e8dd;border-radius:14px;padding:16px;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap}}
-.bots{{display:flex;flex-wrap:wrap;gap:8px}}.bots span{{padding:4px 10px;border-radius:999px;font-size:13px}}
-.b-ok{{background:#dff3e6}}.b-no{{background:#fbe0dc}}
-ol li{{margin-bottom:8px}}
-.cta{{background:#ff3f86;color:#fff;border-radius:18px;padding:22px;margin-top:30px}}.cta a{{color:#fff;font-weight:600}}
-.note{{font-size:12px;color:#6b5a50;margin-top:24px}}
+.score{{display:flex;gap:18px;align-items:center;background:#fff;border-radius:16px;padding:16px;margin-top:14px}}
+.ring{{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:700 28px Georgia,serif;color:{color};border:8px solid {color};flex:none}}
+.why{{background:#eadfd3;border-radius:12px;padding:12px 14px;margin-top:12px}}
+.sample{{background:#18110e;color:#f2e8dd;border-radius:12px;padding:10px 12px;font:12px/1.45 ui-monospace,monospace;margin-top:6px}}
+ul.c{{list-style:none;padding:0;margin:0;display:grid;gap:6px}}
+ul.c li{{background:#fff;border-radius:10px;padding:8px 12px 8px 40px;position:relative;display:grid}}
+ul.c li::before{{position:absolute;left:12px;top:8px;font-size:15px}}
+ul.c li.ok::before{{content:"✅"}}ul.c li.no::before{{content:"❌"}}
+ul.c span{{color:#6b5a50;font-size:13px}}
+ol{{margin:0;padding-left:20px}}ol li{{margin-bottom:4px}}
+.cta{{background:#ff3f86;color:#fff;border-radius:14px;padding:14px 16px;margin-top:16px}}.cta a{{color:#fff;font-weight:600}}
+.note{{font-size:11px;color:#6b5a50;margin-top:10px}}
 @media print{{body{{background:#fff}}.page{{padding:0}}}}
-@media(max-width:600px){{.kpis{{grid-template-columns:1fr}}.score{{flex-direction:column;align-items:flex-start}}}}
 </style></head><body><div class="page">
 <div class="top"><div class="brand">Salihe <b>AI</b> Studio</div><div class="mut">{today}</div></div>
-<h1>B2A Kontrol Raporu</h1>
+<h1>Yapay Zekâ Kontrol Raporu</h1>
 <p class="mut">{e(name)} · {e(url)}</p>
-<div class="score"><div class="ring">{sc}</div><div><b style="font-size:18px">{level}</b><p class="mut">Bu puan, sitenizin bir yapay zekâ alışveriş asistanı tarafından ne kadar okunup anlaşılabildiğini gösterir. Asistanların sizi önereceğinin garantisi değildir, ama okunamayan bir site önerilemez.</p></div></div>
-<div class="kpis">
-<div class="kpi"><strong>{r['words']}</strong>JavaScript olmadan okunabilen kelime</div>
-<div class="kpi"><strong>{len(set(r['types']))}</strong>yapılandırılmış veri türü</div>
-<div class="kpi"><strong>{'Var' if r.get('llms') else 'Yok'}</strong>llms.txt</div>
-</div>
-<h2>Bir yapay zekâ ajanı sayfanızda ne görüyor?</h2>
-<p class="mut">JavaScript çalıştırmayan bir ajanın sayfanızın başında okuduğu metin:</p>
-<div class="sample">{e(r['sample']) or '(okunabilir metin bulunamadı)'}</div>
-<h2>Kontroller</h2>
-<table>{rows}</table>
-{bots}
-<h2>Öncelikli 3 adım</h2>
+<div class="score"><div class="ring">{sc}</div><div><b style="font-size:16px">{verdict}</b><p class="mut" style="margin:4px 0 0">100 üzerinden puan. Puan ne kadar yüksekse, yapay zekâ asistanları sitenizi o kadar iyi anlıyor.</p></div></div>
+<div class="why"><b>Bu neden önemli?</b> Müşteriler artık ürün aramak için ChatGPT gibi yapay zekâ asistanlarına soruyor: "Bana 4.000 TL altında deri bir sneaker bul." Asistan sitenizi okuyamazsa sizi öneremez.</div>
+<h2>Yapay zekâ sayfanızda bunu görüyor:</h2>
+<div class="sample">{e(sample) or '(hiçbir şey göremiyor)'}</div>
+<h2>Kontrol ettiklerimiz</h2>
+<ul class="c">{rows}</ul>
+<h2>Ne yapmalı?</h2>
 <ol>{todo_html}</ol>
-<div class="cta"><b>Bu adımları sizin için uygulayabiliriz.</b><br>Mevcut sitenizin görünüşü değişmeden, sayfalarınızı yapay zekâ ajanlarının okuyabileceği hale getiriyoruz ve önerileri düzenli olarak takip ediyoruz.<br><a href="https://saliheai.github.io/b2a.html">saliheai.github.io/b2a</a> · WhatsApp: +90 545 714 37 28 · hello.saliheai@gmail.com</div>
-<p class="note">Bu rapor tek bir sayfanın otomatik incelemesine dayanır. Ürün sayfaları ayrıca incelendiğinde sonuçlar değişebilir.</p>
+<div class="cta"><b>Bunları sizin için yapabiliriz.</b> Sitenizin görünüşü değişmez. <a href="https://saliheai.github.io/b2a.html">saliheai.github.io/b2a</a> · WhatsApp: +90 545 714 37 28</div>
+<p class="note">Bu rapor sitenizin ana sayfasının otomatik incelemesidir. Yapay zekâ asistanlarının sizi önereceğinin garantisi değildir, ama okunamayan bir site önerilemez.</p>
 </div></body></html>'''
 
 
