@@ -1,6 +1,13 @@
 # Salihe AI Studio
 
-> AI advertising studio based in Türkiye. We produce short AI-generated video ads for brands and agencies (product films, story-driven ads, loyal-customer story series, white-label production for agencies) and make brand websites readable for AI shopping agents (B2A). Languages: Turkish, English, Arabic. Pricing is quoted per project ("price on request").
+> AI advertising studio based in Türkiye. We produce short AI-generated video ads for brands and agencies (product films, story-driven ads, loyal-customer story series, white-label production for agencies) and make brand websites readable for AI shopping agents (B2A). Languages: Turkish, English, Arabic. Package prices for Türkiye are listed below; other services and clients outside Türkiye are quoted on request.
+
+## Packages and prices (Türkiye, TL)
+- Trial (Deneme): 1,500 TL. 1 ad video (15-20 seconds), 1 revision, Instagram-ready format.
+- Campaign (Kampanya): 4,000 TL. 3 ad videos and 3 cover images.
+- Monthly (Aylık): 6,000 TL per month. 4 ad videos (1 a week) and 4 images.
+- Each video can be a product film or a story-driven ad. Choose a package: https://saliheai.github.io/#fiyatlar
+- Price on request: loyal customer stories, production for agencies, B2A websites.
 
 ## Services
 - Product films: 10-15 second cinematic product videos in a luxury brand style, made from the brand's product photos.
